@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taskora — Tambah / Edit Tugas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="section-bg min-h-screen">
+
+  <!-- ── TOAST CONTAINER ── -->
+  <div id="toastContainer"
+       class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ════════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════════ -->
+  <nav class="navbar-glass sticky top-0 z-40">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+
+      <!-- Brand -->
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-500
+                    flex items-center justify-center shadow-md group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5"
+               viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+                     M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2
+                     M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg text-slate-800 dark:text-white leading-none">Taskora</span>
+          <p class="text-xs text-slate-400 leading-none">Jadwal Tugas Sekolah</p>
+        </div>
+      </a>
+
+      <!-- Nav kanan -->
+      <div class="flex items-center gap-2">
+        <!-- Dark mode -->
+        <button id="darkToggle" title="Toggle dark mode"
+                class="dark-toggle p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50
+                       text-slate-500 transition active:scale-95 dark:bg-slate-800 dark:border-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- Kembali ke dashboard -->
+        <a href="index.html"
+           class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold
+                  border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Dashboard
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════════
+       HEADER HALAMAN
+  ════════════════════════════════════════ -->
+  <div class="hero-section py-10 px-4">
+    <div class="max-w-3xl mx-auto">
+      <p class="text-blue-500 font-semibold text-sm mb-1 tracking-wide uppercase">
+        📝 Form Input
+      </p>
+      <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">
+        Tambah / Edit Tugas
+      </h1>
+      <p class="text-slate-500 text-sm mt-1">
+        Isi semua field yang diperlukan, lalu klik Simpan Tugas.
+      </p>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       FORM CARD
+  ════════════════════════════════════════ -->
+  <main class="max-w-3xl mx-auto px-4 py-8">
+    <div class="form-card rounded-2xl shadow-sm p-6 md:p-8">
+
+      <!-- Judul form (berubah saat edit) -->
+      <h2 class="text-base font-bold text-slate-700 mb-6 flex items-center gap-2" id="formTitle">
+        ➕ Tambah Tugas Baru
+      </h2>
+
+      <form id="taskForm" novalidate class="flex flex-col gap-5">
+
+        <!-- Baris 1: ID + Tanggal Input -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+          <!-- ID Tugas -->
+          <div>
+            <label class="form-label block mb-1" for="inputId">ID Tugas</label>
+            <input id="inputId" type="text"
+                   class="form-input w-full rounded-xl px-3 py-2.5 text-sm"
+                   placeholder="Auto-generate" readonly />
+            <p class="text-xs text-slate-400 mt-1">ID dibuat otomatis.</p>
+          </div>
+
+          <!-- Tanggal Input -->
+          <div>
+            <label class="form-label block mb-1" for="inputTanggalInput">Tanggal Input</label>
+            <input id="inputTanggalInput" type="date"
+                   class="form-input w-full rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <!-- Mata Pelajaran -->
+        <div>
+          <label class="form-label block mb-1" for="inputMapel">
+            Mata Pelajaran <span class="text-red-400">*</span>
+          </label>
+          <input id="inputMapel" type="text" placeholder="cth. Matematika, Bahasa Indonesia..."
+                 class="form-input w-full rounded-xl px-3 py-2.5 text-sm" />
+          <p class="text-xs text-red-500 mt-1 hidden" id="errMapel">Mata pelajaran wajib diisi.</p>
+        </div>
+
+        <!-- Judul Tugas -->
+        <div>
+          <label class="form-label block mb-1" for="inputJudul">
+            Judul Tugas <span class="text-red-400">*</span>
+          </label>
+          <input id="inputJudul" type="text" placeholder="cth. Latihan Soal Bab 3..."
+                 class="form-input w-full rounded-xl px-3 py-2.5 text-sm" />
+          <p class="text-xs text-red-500 mt-1 hidden" id="errJudul">Judul tugas wajib diisi.</p>
+        </div>
+
+        <!-- Deskripsi -->
+        <div>
+          <label class="form-label block mb-1" for="inputDeskripsi">Deskripsi</label>
+          <textarea id="inputDeskripsi" rows="3"
+                    placeholder="Tulis detail tugas, halaman buku, atau instruksi guru..."
+                    class="form-input w-full rounded-xl px-3 py-2.5 text-sm resize-none"></textarea>
+        </div>
+
+        <!-- Baris 2: Deadline + Prioritas + Status -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+
+          <!-- Deadline -->
+          <div>
+            <label class="form-label block mb-1" for="inputDeadline">
+              Deadline <span class="text-red-400">*</span>
+            </label>
+            <input id="inputDeadline" type="date"
+                   class="form-input w-full rounded-xl px-3 py-2.5 text-sm" />
+            <p class="text-xs text-red-500 mt-1 hidden" id="errDeadline">Deadline wajib diisi.</p>
+          </div>
+
+          <!-- Prioritas -->
+          <div>
+            <label class="form-label block mb-1" for="inputPrioritas">
+              Prioritas <span class="text-red-400">*</span>
+            </label>
+            <select id="inputPrioritas"
+                    class="select-input w-full rounded-xl px-3 py-2.5 text-sm">
+              <option value="">-- Pilih --</option>
+              <option value="Tinggi">🔴 Tinggi</option>
+              <option value="Sedang">🟡 Sedang</option>
+              <option value="Rendah">🟢 Rendah</option>
+            </select>
+            <p class="text-xs text-red-500 mt-1 hidden" id="errPrioritas">Prioritas wajib dipilih.</p>
+          </div>
+
+          <!-- Status -->
+          <div>
+            <label class="form-label block mb-1" for="inputStatus">
+              Status <span class="text-red-400">*</span>
+            </label>
+            <select id="inputStatus"
+                    class="select-input w-full rounded-xl px-3 py-2.5 text-sm">
+              <option value="">-- Pilih --</option>
+              <option value="Belum">⏳ Belum</option>
+              <option value="Selesai">✅ Selesai</option>
+            </select>
+            <p class="text-xs text-red-500 mt-1 hidden" id="errStatus">Status wajib dipilih.</p>
+          </div>
+        </div>
+
+        <!-- Tombol aksi -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+
+          <!-- Simpan -->
+          <button type="submit" id="btnSubmit"
+                  class="btn-primary flex-1 py-3 rounded-xl font-semibold text-sm
+                         flex items-center justify-center gap-2 shadow-sm">
+            💾 Simpan Tugas
+          </button>
+
+          <!-- Batal edit (hidden by default) -->
+          <button type="button" id="btnCancel"
+                  class="hidden flex-1 py-3 rounded-xl font-semibold text-sm border border-slate-200
+                         bg-white text-slate-600 hover:bg-slate-50 transition active:scale-95">
+            ✕ Batal Edit
+          </button>
+
+          <!-- Reset -->
+          <button type="button" id="btnReset"
+                  class="py-3 px-5 rounded-xl font-semibold text-sm border border-slate-200
+                         bg-white text-slate-500 hover:bg-slate-50 transition active:scale-95">
+            🔄 Reset
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Info panduan -->
+    <div class="mt-6 bg-blue-50 border border-blue-100 rounded-2xl p-5">
+      <h3 class="text-sm font-bold text-blue-700 mb-3 flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/>
+        </svg>
+        Panduan Pengisian
+      </h3>
+      <ul class="text-xs text-blue-600 space-y-1.5 list-disc list-inside">
+        <li>ID Tugas dibuat otomatis, tidak perlu diubah.</li>
+        <li>Field bertanda <span class="text-red-400 font-bold">*</span> wajib diisi.</li>
+        <li>Prioritas <strong>Tinggi</strong> = tugas mendesak, harus segera dikerjakan.</li>
+        <li>Deadline akan menampilkan peringatan jika kurang dari 2 hari.</li>
+        <li>Data tersimpan ke Google Spreadsheet via Apps Script.</li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- ── SCRIPTS ── -->
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

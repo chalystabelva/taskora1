@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taskora — Jadwal Tugas Sekolah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#F5F5F5; --teal:#DFF1F1; --dark:#2C3947; }
+    *,*::before,*::after{box-sizing:border-box;}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh;}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#b2d8d8;border-radius:9999px}
+
+    /* Navbar */
+    .navbar{background:#fff;border-bottom:1px solid #e8e8e8;position:sticky;top:0;z-index:50;}
+
+    /* Hero */
+    .hero-banner{background:var(--dark);border-radius:16px;overflow:hidden;position:relative;}
+    .hero-banner::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(223,241,241,.13) 0%,transparent 65%);pointer-events:none;}
+
+    /* Stat cards */
+    .stat-card{background:#fff;border:1px solid #ebebeb;border-radius:14px;transition:transform .2s,box-shadow .2s;}
+    .stat-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px -6px rgba(44,57,71,.12);}
+    .stat-card.teal{background:var(--teal);border-color:#c2e4e4;}
+
+    /* Task card */
+    .task-card{background:#fff;border:1px solid #ebebeb;border-radius:14px;transition:transform .25s,box-shadow .25s;}
+    .task-card:hover{transform:translateY(-5px);box-shadow:0 16px 32px -8px rgba(44,57,71,.15);}
+
+    /* Card anim */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .card-anim{animation:fadeUp .35s ease both;}
+    .card-anim:nth-child(1){animation-delay:.04s}.card-anim:nth-child(2){animation-delay:.08s}
+    .card-anim:nth-child(3){animation-delay:.12s}.card-anim:nth-child(4){animation-delay:.16s}
+    .card-anim:nth-child(5){animation-delay:.20s}.card-anim:nth-child(6){animation-delay:.24s}
+    .card-anim:nth-child(7){animation-delay:.28s}.card-anim:nth-child(8){animation-delay:.32s}
+    .card-anim:nth-child(9){animation-delay:.36s}
+
+    /* Badges */
+    .badge{font-size:.68rem;font-weight:600;padding:2px 10px;border-radius:9999px;}
+    .badge-tinggi{background:#fee2e2;color:#991b1b;}
+    .badge-sedang{background:#fef9c3;color:#854d0e;}
+    .badge-rendah{background:#dcfce7;color:#166534;}
+    .badge-belum{background:#ede9fe;color:#5b21b6;}
+    .badge-selesai{background:var(--teal);color:#0f5f5f;}
+    .badge-mapel{background:var(--teal);color:#1a5f5f;font-size:.68rem;font-weight:600;padding:2px 10px;border-radius:9999px;}
+
+    /* Deadline */
+    .dl-today{color:#dc2626;font-weight:700;}
+    .dl-soon{color:#d97706;font-weight:600;}
+    .dl-normal{color:#64748b;}
+    .dl-overdue{color:#9ca3af;text-decoration:line-through;}
+
+    /* Progress */
+    .prog-track{background:#e8e8e8;border-radius:9999px;height:8px;overflow:hidden;}
+    .prog-fill{height:100%;border-radius:9999px;background:linear-gradient(90deg,#4db8b8,var(--dark));transition:width .8s cubic-bezier(.22,1,.36,1);}
+
+    /* Spinner */
+    .spinner{width:40px;height:40px;border:4px solid var(--teal);border-top-color:var(--dark);border-radius:50%;animation:spin .75s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Toast */
+    @keyframes tIn{from{opacity:0;transform:translateX(110%)}to{opacity:1;transform:translateX(0)}}
+    @keyframes tOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(110%)}}
+    .toast-in{animation:tIn .35s cubic-bezier(.22,1,.36,1) both;}
+    .toast-out{animation:tOut .3s ease both;}
+
+    /* Buttons */
+    .btn-dark{background:var(--dark);color:#fff;transition:opacity .2s,transform .15s;}
+    .btn-dark:hover{opacity:.88;}.btn-dark:active{transform:scale(.97);}
+    .btn-teal{background:var(--teal);color:var(--dark);font-weight:700;transition:filter .2s,transform .15s;}
+    .btn-teal:hover{filter:brightness(.95);}.btn-teal:active{transform:scale(.97);}
+    .btn-outline{background:#fff;border:1.5px solid #e0e0e0;color:var(--dark);transition:background .15s,transform .15s;}
+    .btn-outline:hover{background:var(--teal);border-color:#c2e4e4;}.btn-outline:active{transform:scale(.97);}
+
+    /* Filter buttons */
+    .filter-btn{font-size:.75rem;font-weight:600;padding:6px 14px;border-radius:9px;border:1.5px solid #e0e0e0;background:#fff;color:#64748b;transition:all .15s;cursor:pointer;}
+    .filter-btn.active{background:var(--dark);color:#fff;border-color:var(--dark);}
+    .filter-btn:not(.active):hover{background:var(--teal);border-color:#c2e4e4;color:var(--dark);}
+
+    /* Input */
+    .inp{background:var(--bg);border:1.5px solid #e0e0e0;border-radius:10px;transition:border-color .2s,box-shadow .2s;}
+    .inp:focus{outline:none;border-color:#4db8b8;box-shadow:0 0 0 3px rgba(77,184,184,.18);}
+
+    /* Action buttons on card */
+    .btn-action{font-size:.72rem;font-weight:600;padding:5px 12px;border-radius:8px;transition:filter .15s,transform .15s;cursor:pointer;border:none;}
+    .btn-action:active{transform:scale(.96);}
+    .btn-selesai{background:var(--teal);color:#0f5f5f;}.btn-selesai:hover{filter:brightness(.93);}
+    .btn-edit{background:#f0f0f0;color:var(--dark);}.btn-edit:hover{background:#e4e4e4;}
+    .btn-hapus{background:#fee2e2;color:#991b1b;}.btn-hapus:hover{filter:brightness(.93);}
+    .btn-undo{background:#f0f0f0;color:#64748b;}.btn-undo:hover{background:#e4e4e4;}
+
+    /* CTA section */
+    .cta-section{background:var(--teal);border-radius:16px;}
+
+    /* Motivasi */
+    .motivasi-strip{background:rgba(223,241,241,.35);border:1px solid #c2e4e4;border-radius:10px;}
+
+    /* Float emoji */
+    @keyframes floatUp{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-10px) rotate(5deg)}}
+    .float-icon{animation:floatUp 3s ease-in-out infinite;display:inline-block;}
+    .float-icon:nth-child(2){animation-delay:.7s}.float-icon:nth-child(3){animation-delay:1.4s}
+
+    /* Confetti */
+    #confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:9999;}
+
+    /* Card image area */
+    .card-img{background:var(--teal);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ══════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════ -->
+  <nav class="navbar">
+    <div class="max-w-5xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
+
+      <!-- Brand -->
+      <a href="index.html" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm"
+             style="background:var(--dark);">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+                     M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <span class="font-extrabold text-base tracking-tight" style="color:var(--dark);">TASKORA</span>
+      </a>
+
+      <!-- Nav links (desktop) -->
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium" style="color:var(--dark);">
+        <a href="index.html" class="hover:opacity-70 transition">Beranda</a>
+        <a href="#tugas" class="hover:opacity-70 transition">Tugas</a>
+        <a href="#statistik" class="hover:opacity-70 transition">Statistik</a>
+        <a href="admin.html" class="hover:opacity-70 transition">Tambah</a>
+      </div>
+
+      <!-- Kanan -->
+      <div class="flex items-center gap-2">
+        <button id="btnRefresh" title="Refresh"
+                class="btn-outline p-2 rounded-xl text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M4 4v5h.582M20 20v-5h-.581M4.582 9A8 8 0 0120 15M19.418 15A8 8 0 014 9"/>
+          </svg>
+        </button>
+        <a href="admin.html"
+           class="btn-dark flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          Tambah Tugas
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-5xl mx-auto px-5 py-7 flex flex-col gap-7">
+
+    <!-- ══════════════════════════════════
+         HERO BANNER
+    ══════════════════════════════════ -->
+    <section class="hero-banner p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+      <!-- Teks -->
+      <div class="flex-1 z-10">
+        <p class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:var(--teal);opacity:.8;">
+          📚 Manajemen Tugas Sekolah
+        </p>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white leading-snug mb-3">
+          Halo, Semangat Kerjakan<br/>
+          <span style="color:var(--teal);">Tugas Hari Ini ✨</span>
+        </h1>
+        <p class="text-sm mb-5" style="color:rgba(223,241,241,.7);">
+          Catat semua tugasmu, pantau deadline, dan raih prestasi terbaikmu bersama Taskora.
+        </p>
+        <!-- Motivasi -->
+        <div class="motivasi-strip inline-block px-4 py-2 mb-5 max-w-sm">
+          <p class="text-xs font-medium" style="color:var(--teal);" id="motivasiText">Memuat motivasi...</p>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <a href="admin.html"
+             class="btn-teal px-5 py-2.5 rounded-xl text-sm font-bold">
+            ➕ Tambah Tugas
+          </a>
+          <a href="#tugas"
+             class="btn-outline px-5 py-2.5 rounded-xl text-sm font-semibold">
+            Lihat Semua
+          </a>
+        </div>
+      </div>
+      <!-- Emoji -->
+      <div class="hidden md:flex items-center gap-5 z-10 select-none">
+        <span class="float-icon text-6xl">📖</span>
+        <span class="float-icon text-5xl">✏️</span>
+        <span class="float-icon text-6xl">🎯</span>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         STATISTIK
+    ══════════════════════════════════ -->
+    <section id="statistik">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-extrabold text-lg" style="color:var(--dark);">Dashboard Statistik</h2>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+        <!-- Total -->
+        <div class="stat-card p-4 flex flex-col gap-1">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1"
+               style="background:var(--teal);">
+            <svg class="w-5 h-5" style="color:var(--dark);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2
+                       M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
+            </svg>
+          </div>
+          <p class="text-2xl font-extrabold" style="color:var(--dark);" id="statTotal">0</p>
+          <p class="text-xs font-medium text-slate-400">Total Tugas</p>
+        </div>
+
+        <!-- Belum -->
+        <div class="stat-card p-4 flex flex-col gap-1">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1"
+               style="background:#ede9fe;">
+            <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3"/>
+            </svg>
+          </div>
+          <p class="text-2xl font-extrabold" style="color:var(--dark);" id="statBelum">0</p>
+          <p class="text-xs font-medium text-slate-400">Belum Selesai</p>
+        </div>
+
+        <!-- Selesai -->
+        <div class="stat-card teal p-4 flex flex-col gap-1">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1 bg-white">
+            <svg class="w-5 h-5" style="color:var(--dark);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <p class="text-2xl font-extrabold" style="color:var(--dark);" id="statSelesai">0</p>
+          <p class="text-xs font-medium" style="color:#1a5f5f;">Sudah Selesai</p>
+        </div>
+
+        <!-- Deadline hari ini -->
+        <div class="stat-card p-4 flex flex-col gap-1">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1 bg-red-100">
+            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            </svg>
+          </div>
+          <p class="text-2xl font-extrabold" style="color:var(--dark);" id="statHariIni">0</p>
+          <p class="text-xs font-medium text-slate-400">Deadline Hari Ini</p>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-sm font-semibold" style="color:var(--dark);">Progress Penyelesaian</p>
+          <span class="text-sm font-bold" style="color:#4db8b8;" id="statPersen">0%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         FILTER + DAFTAR TUGAS
+    ══════════════════════════════════ -->
+    <section id="tugas">
+      <!-- Header section -->
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+        <h2 class="font-extrabold text-lg" style="color:var(--dark);">Daftar Tugas</h2>
+        <a href="admin.html"
+           class="btn-teal px-4 py-2 rounded-xl text-xs font-bold">
+          Lihat Semua Tugas
+        </a>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="bg-white border border-gray-100 rounded-2xl p-4 mb-5 flex flex-wrap gap-3 items-center shadow-sm">
+        <!-- Search -->
+        <div class="relative flex-1 min-w-[180px]">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+               fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/>
+            <path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Cari tugas atau mata pelajaran..."
+                 class="inp w-full pl-9 pr-3 py-2 text-sm" />
+        </div>
+
+        <!-- Filter status -->
+        <div class="flex gap-2 flex-wrap">
+          <button class="filter-btn active" data-filter-status="semua">Semua</button>
+          <button class="filter-btn" data-filter-status="Belum">⏳ Belum</button>
+          <button class="filter-btn" data-filter-status="Selesai">✅ Selesai</button>
+        </div>
+
+        <!-- Sort -->
+        <select id="sortSelect" class="inp text-sm px-3 py-2 cursor-pointer">
+          <option value="deadline">📅 Deadline Terdekat</option>
+          <option value="prioritas">🔥 Prioritas Tertinggi</option>
+          <option value="terbaru">🆕 Terbaru</option>
+        </select>
+      </div>
+
+      <!-- Loading -->
+      <div id="loadingState" class="flex flex-col items-center justify-center py-20 gap-4">
+        <div class="spinner"></div>
+        <p class="text-sm text-slate-400">Memuat tugas...</p>
+      </div>
+
+      <!-- Error -->
+      <div id="errorState" class="hidden bg-red-50 border border-red-200 rounded-2xl p-8 text-center">
+        <svg class="w-12 h-12 text-red-300 mx-auto mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+        <p class="text-sm font-semibold text-red-600" id="errorMsg">Gagal memuat data.</p>
+        <p class="text-xs text-red-400 mt-1">Periksa koneksi dan URL API.</p>
+        <button onclick="loadTasks()"
+                class="mt-4 px-4 py-2 bg-red-500 text-white text-sm font-semibold rounded-xl hover:bg-red-600 transition">
+          Coba Lagi
+        </button>
+      </div>
+
+      <!-- Empty state -->
+      <div id="emptyState" class="hidden bg-white border border-gray-100 rounded-2xl p-12 text-center shadow-sm">
+        <div class="text-6xl mb-4">📭</div>
+        <p class="font-bold text-lg" style="color:var(--dark);">Belum ada tugas</p>
+        <p class="text-sm text-slate-400 mt-1 mb-5">Tambahkan tugas pertamamu dan mulai produktif hari ini!</p>
+        <a href="admin.html" class="btn-dark inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold">
+          ➕ Tambah Tugas Pertama
+        </a>
+      </div>
+
+      <!-- Grid tugas -->
+      <div id="taskGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ══════════════════════════════════
+         CTA FOOTER
+    ══════════════════════════════════ -->
+    <section class="cta-section p-8 md:p-10 text-center">
+      <h2 class="text-xl md:text-2xl font-extrabold mb-2" style="color:var(--dark);">
+        Kelola Semua Tugasmu<br/>Bersama Taskora
+      </h2>
+      <p class="text-sm mb-7 text-slate-500 max-w-md mx-auto">
+        Jangan biarkan deadline terlewat. Catat, pantau, dan selesaikan semua tugas sekolahmu dengan mudah.
+      </p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <!-- Fitur 1 -->
+        <div class="flex flex-col items-center gap-2 w-36">
+          <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm text-2xl">📅</div>
+          <p class="text-xs font-bold" style="color:var(--dark);">Pantau Deadline</p>
+          <p class="text-xs text-slate-500 text-center">Notifikasi tugas yang hampir jatuh tempo</p>
+        </div>
+        <!-- Fitur 2 -->
+        <div class="flex flex-col items-center gap-2 w-36">
+          <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm text-2xl">🎯</div>
+          <p class="text-xs font-bold" style="color:var(--dark);">Atur Prioritas</p>
+          <p class="text-xs text-slate-500 text-center">Kerjakan tugas paling penting lebih dulu</p>
+        </div>
+        <!-- Fitur 3 -->
+        <div class="flex flex-col items-center gap-2 w-36">
+          <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm text-2xl">✅</div>
+          <p class="text-xs font-bold" style="color:var(--dark);">Tandai Selesai</p>
+          <p class="text-xs text-slate-500 text-center">Lacak progress penyelesaian tugasmu</p>
+        </div>
+      </div>
+      <a href="admin.html"
+         class="btn-dark inline-flex items-center gap-2 mt-7 px-6 py-3 rounded-xl text-sm font-bold shadow-sm">
+        Mulai Sekarang →
+      </a>
+    </section>
+
+  </div><!-- /max-w-5xl -->
+
+  <script src="js/api.js"></script>
+  <script src="js/loadTasks.js"></script>
+
+  <!-- Override loadTasks.js: sesuaikan class card & filter button -->
+  <script>
+    // Patch: filter button pakai class .filter-btn & .active
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-filter-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-filter-status]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

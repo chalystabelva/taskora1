@@ -1,0 +1,248 @@
+/* ================================================
+   Taskora — style.css
+   Custom styles melengkapi Tailwind CSS
+   ================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #f0f9ff;
+  color: #1e293b;
+  scroll-behavior: smooth;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ── Dark Mode ── */
+body.dark {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+body.dark .card-task       { background: #1e293b; border-color: #334155; }
+body.dark .navbar-glass    { background: rgba(15,23,42,0.85); border-color: #1e293b; }
+body.dark .stat-card       { background: #1e293b; border-color: #334155; }
+body.dark .filter-bar      { background: #1e293b; border-color: #334155; }
+body.dark .search-input    { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+body.dark .search-input::placeholder { color: #64748b; }
+body.dark .section-bg      { background: #0f172a; }
+body.dark .hero-section    { background: linear-gradient(135deg, #1e3a5f 0%, #2d1b69 100%); }
+body.dark .progress-track  { background: #334155; }
+body.dark .empty-card      { background: #1e293b; border-color: #334155; }
+body.dark .form-card       { background: #1e293b; border-color: #334155; }
+body.dark .form-input      { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+body.dark .form-label      { color: #94a3b8; }
+body.dark .select-input    { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+body.dark .motivasi-card   { background: linear-gradient(135deg, #1e3a5f, #2d1b69); }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 9999px; }
+body.dark ::-webkit-scrollbar-thumb { background: #4f46e5; }
+
+/* ── Navbar ── */
+.navbar-glass {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(240, 249, 255, 0.88);
+  border-bottom: 1px solid #e0f2fe;
+  transition: background 0.3s ease;
+}
+
+/* ── Hero ── */
+.hero-section {
+  background: linear-gradient(135deg, #dbeafe 0%, #ede9fe 50%, #e0f2fe 100%);
+  position: relative;
+  overflow: hidden;
+}
+.hero-section::before {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(96,165,250,0.18) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero-section::after {
+  content: '';
+  position: absolute;
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(196,181,253,0.2) 0%, transparent 70%);
+  bottom: -80px; left: -60px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* ── Stat Cards ── */
+.stat-card {
+  background: #ffffff;
+  border: 1px solid #e0f2fe;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px -6px rgba(96,165,250,0.2);
+}
+
+/* ── Task Cards ── */
+.card-task {
+  background: #ffffff;
+  border: 1px solid #e0f2fe;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.card-task:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px -8px rgba(96,165,250,0.25);
+}
+
+/* ── Card animasi masuk ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card-anim { animation: fadeUp 0.35s ease both; }
+.card-anim:nth-child(1)  { animation-delay: 0.04s; }
+.card-anim:nth-child(2)  { animation-delay: 0.08s; }
+.card-anim:nth-child(3)  { animation-delay: 0.12s; }
+.card-anim:nth-child(4)  { animation-delay: 0.16s; }
+.card-anim:nth-child(5)  { animation-delay: 0.20s; }
+.card-anim:nth-child(6)  { animation-delay: 0.24s; }
+.card-anim:nth-child(7)  { animation-delay: 0.28s; }
+.card-anim:nth-child(8)  { animation-delay: 0.32s; }
+.card-anim:nth-child(9)  { animation-delay: 0.36s; }
+.card-anim:nth-child(10) { animation-delay: 0.40s; }
+
+/* ── Priority badges ── */
+.badge-tinggi  { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+.badge-sedang  { background:#fef9c3; color:#854d0e; border:1px solid #fde047; }
+.badge-rendah  { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+
+/* ── Status badges ── */
+.badge-belum   { background:#ede9fe; color:#5b21b6; border:1px solid #c4b5fd; }
+.badge-selesai { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+
+/* ── Deadline warning ── */
+.deadline-today   { color: #dc2626; font-weight: 600; }
+.deadline-soon    { color: #d97706; font-weight: 600; }
+.deadline-normal  { color: #64748b; }
+.deadline-overdue { color: #9ca3af; text-decoration: line-through; }
+
+/* ── Progress bar ── */
+.progress-track {
+  background: #e0f2fe;
+  border-radius: 9999px;
+  overflow: hidden;
+  height: 10px;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #60a5fa, #818cf8);
+  transition: width 0.8s cubic-bezier(.22,1,.36,1);
+}
+
+/* ── Spinner ── */
+.spinner {
+  width: 40px; height: 40px;
+  border: 4px solid #bfdbfe;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Toast ── */
+@keyframes toastIn  { from { opacity:0; transform:translateX(110%); } to { opacity:1; transform:translateX(0); } }
+@keyframes toastOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(110%); } }
+.toast-in  { animation: toastIn  0.35s cubic-bezier(.22,1,.36,1) both; }
+.toast-out { animation: toastOut 0.3s ease both; }
+
+/* ── Motivasi card ── */
+.motivasi-card {
+  background: linear-gradient(135deg, #dbeafe, #ede9fe);
+  border: 1px solid #c4b5fd;
+}
+
+/* ── Filter bar ── */
+.filter-bar {
+  background: #ffffff;
+  border: 1px solid #e0f2fe;
+}
+
+/* ── Form card ── */
+.form-card {
+  background: #ffffff;
+  border: 1px solid #e0f2fe;
+}
+.form-input {
+  background: #f8fafc;
+  border: 1.5px solid #e0f2fe;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-input:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96,165,250,0.2);
+}
+.select-input {
+  background: #f8fafc;
+  border: 1.5px solid #e0f2fe;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.select-input:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96,165,250,0.2);
+}
+.form-label { color: #475569; font-weight: 500; font-size: 0.8125rem; }
+
+/* ── Button utama ── */
+.btn-primary {
+  background: linear-gradient(135deg, #60a5fa, #818cf8);
+  transition: filter 0.2s, transform 0.15s;
+  color: #fff;
+}
+.btn-primary:hover  { filter: brightness(1.08); }
+.btn-primary:active { transform: scale(0.97); }
+
+/* ── Confetti canvas ── */
+#confettiCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── Floating emoji hero ── */
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%       { transform: translateY(-12px) rotate(6deg); }
+}
+.float-icon { animation: floatUp 3s ease-in-out infinite; }
+.float-icon:nth-child(2) { animation-delay: 0.8s; }
+.float-icon:nth-child(3) { animation-delay: 1.6s; }
+
+/* ── Search input ── */
+.search-input {
+  background: #f8fafc;
+  border: 1.5px solid #e0f2fe;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96,165,250,0.2);
+}
+
+/* ── Dark mode toggle ── */
+.dark-toggle {
+  transition: background 0.3s ease;
+}
+
+/* ── Section bg ── */
+.section-bg { background: #f0f9ff; transition: background 0.3s ease; }
